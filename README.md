@@ -31,13 +31,13 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 | Sidebar | Navigation with active state, Dabang logo, Pro banner |
 | Header | Title, search bar, language toggle, notification bell, user avatar |
 | Today's Sales | 4 KPI cards (Total Sales, Orders, Products Sold, New Customers) |
-| Visitor Insights | SVG multi-line chart (Loyal / New / Unique Customers over 12 months) |
-| Total Revenue | SVG grouped bar chart (Online vs Offline, Mon–Sun) |
-| Customer Satisfaction | SVG area chart (Last Month vs This Month) |
-| Target vs Reality | SVG grouped bar chart with legend values |
+| Visitor Insights | Recharts LineChart (Loyal / New / Unique Customers over 12 months) |
+| Total Revenue | Recharts BarChart (Online vs Offline, Mon–Sun) |
+| Customer Satisfaction | Recharts AreaChart (Last Month vs This Month) |
+| Target vs Reality | Recharts BarChart with legend values |
 | Top Products | Table with colour-coded progress bars |
 | Sales Mapping | SVG world map with continent highlights |
-| Volume vs Service Level | SVG grouped bar chart |
+| Volume vs Service Level | Recharts BarChart |
 
 ### Part 2 – API Integration
 
@@ -56,11 +56,11 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## 🏗️ Tech Stack
 
-- **React 19** with Functional Components + Hooks
-- **Vite 8** – lightning-fast bundler
+- **React 18** with Functional Components + Hooks
+- **Vite 5** – lightning-fast bundler
 - **Tailwind CSS v3** – utility-first styling
 - **Google Fonts (Inter)** – typography
-- **Pure SVG** – all charts (no external chart library)
+- **Recharts** – interactive, responsive charts
 - **Fetch API** – data fetching (no Axios needed)
 
 ---
@@ -73,7 +73,7 @@ Inspired by [Dabang Sales Dashboard – Figma Community](https://www.figma.com/d
 
 ## 🔧 Assumptions & Decisions
 
-1. **No external chart library** — all charts are built with inline SVG for zero dependency overhead and pixel-level control.
+1. **Recharts Library** — implemented for all major charts because it provides responsive resizing, interactive hover tooltips, and animated rendering right out of the box.
 2. **Pixel-perfect not enforced** — layout and visual hierarchy closely match the Figma reference; minor adjustments made for responsiveness.
 3. **Other sidebar pages** show a "Coming Soon" placeholder since only the Dashboard was in scope.
 4. **Tailwind CSS v3** was chosen (not v4) for maximum compatibility with Vite + PostCSS on the existing Node 18 environment.
