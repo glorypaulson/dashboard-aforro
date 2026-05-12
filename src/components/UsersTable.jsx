@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import axios from 'axios';
 
 const UsersTable = () => {
   const [users, setUsers] = useState([]);
@@ -12,14 +13,40 @@ const UsersTable = () => {
 
   // Fetch data
   useEffect(() => {
-    setLoading(true);
-    fetch('https://jsonplaceholder.typicode.com/users')
-      .then(res => {
-        if (!res.ok) throw new Error('Failed to fetch users');
-        return res.json();
-      })
-      .then(data => { setUsers(data); setLoading(false); })
-      .catch(err => { setError(err.message); setLoading(false); });
+    const abortController = new AbortController();
+
+    const fetchUsers = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const response = await axios.get('https://jsonplaceholder.typicode.com/users', {
+          signal: abortController.signal
+        });
+        setUsers(response.data);
+      } catch (err) {
+        if (axios.isCancel(err)) {
+          return;
+        }
+
+        if (err.response) {
+          setError(`Server Error: ${err.response.status} - ${err.response.data?.message || err.response.statusText}`);
+        } else if (err.request) {
+          setError('Network Error: Please check your internet connection and try again.');
+        } else {
+          setError(`Unexpected Error: ${err.message}`);
+        }
+      } finally {
+        if (!abortController.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchUsers();
+
+    return () => {
+      abortController.abort();
+    };
   }, []);
 
   // Unique cities for filter dropdown
@@ -58,13 +85,13 @@ const UsersTable = () => {
   const toggleSort = () => setSortDir(d => d === 'asc' ? 'desc' : 'asc');
 
   const getAvatar = (name) => {
-    return name.split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
+    return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
   };
 
   const avatarColors = [
-    'bg-purple-400','bg-blue-400','bg-green-400','bg-orange-400',
-    'bg-pink-400','bg-teal-400','bg-red-400','bg-indigo-400',
-    'bg-yellow-400','bg-cyan-400',
+    'bg-purple-400', 'bg-blue-400', 'bg-green-400', 'bg-orange-400',
+    'bg-pink-400', 'bg-teal-400', 'bg-red-400', 'bg-indigo-400',
+    'bg-yellow-400', 'bg-cyan-400',
   ];
 
   return (
@@ -84,7 +111,7 @@ const UsersTable = () => {
         {/* Search */}
         <div className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded-xl px-4 py-2 flex-1 min-w-[200px]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 text-gray-400 shrink-0">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
           </svg>
           <input
             type="text"
@@ -96,7 +123,7 @@ const UsersTable = () => {
           {search && (
             <button onClick={() => setSearch('')} className="text-gray-400 hover:text-gray-600">
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
               </svg>
             </button>
           )}
@@ -108,13 +135,13 @@ const UsersTable = () => {
           className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded-xl px-4 py-2 text-sm text-gray-600 font-medium hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-            <path d="M3 6h18M7 12h10M11 18h2"/>
+            <path d="M3 6h18M7 12h10M11 18h2" />
           </svg>
           Name: {sortDir === 'asc' ? 'A → Z' : 'Z → A'}
           <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-gray-400">
             {sortDir === 'asc'
-              ? <path d="M7 10l5 5 5-5z"/>
-              : <path d="M7 14l5-5 5 5z"/>}
+              ? <path d="M7 10l5 5 5-5z" />
+              : <path d="M7 14l5-5 5 5z" />}
           </svg>
         </button>
 
@@ -131,9 +158,25 @@ const UsersTable = () => {
             ))}
           </select>
           <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
-            <path d="M7 10l5 5 5-5z"/>
+            <path d="M7 10l5 5 5-5z" />
           </svg>
         </div>
+
+        {/* Clear Filters */}
+        {(filterCity || sortDir !== 'asc') && (
+          <button
+            onClick={() => {
+              setFilterCity('');
+              setSortDir('asc');
+            }}
+            className="flex items-center gap-2 bg-red-50/50 border border-red-100 rounded-xl px-4 py-2 text-sm text-red-600 font-medium hover:bg-red-50 hover:border-red-200 transition-colors whitespace-nowrap"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Clear Filters
+          </button>
+        )}
       </div>
 
       {/* Loading State */}
@@ -149,7 +192,7 @@ const UsersTable = () => {
         <div className="flex flex-col items-center justify-center py-12 gap-3">
           <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center">
             <svg viewBox="0 0 24 24" fill="#e17055" className="w-6 h-6">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
             </svg>
           </div>
           <p className="text-sm font-semibold text-red-500">{error}</p>
@@ -174,8 +217,8 @@ const UsersTable = () => {
                       Name
                       <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
                         {sortDir === 'asc'
-                          ? <path d="M7 10l5 5 5-5z"/>
-                          : <path d="M7 14l5-5 5 5z"/>}
+                          ? <path d="M7 10l5 5 5-5z" />
+                          : <path d="M7 14l5-5 5 5z" />}
                       </svg>
                     </button>
                   </th>
@@ -219,7 +262,7 @@ const UsersTable = () => {
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center gap-1.5 text-sm text-gray-600">
                           <svg viewBox="0 0 24 24" fill="#a29bfe" className="w-3.5 h-3.5">
-                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                           </svg>
                           {user.address.city}
                         </span>
