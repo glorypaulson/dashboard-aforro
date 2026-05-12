@@ -61,7 +61,7 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 - **Tailwind CSS v3** – utility-first styling
 - **Google Fonts (Inter)** – typography
 - **Recharts** – interactive, responsive charts
-- **Fetch API** – data fetching (no Axios needed)
+- **Axios** – data fetching, cancelable requests, error handling
 
 ---
 
